@@ -87,9 +87,9 @@ h1 em { color: var(--accent); font-weight: 420; }
 
 .about { padding: clamp(80px, 10vw, 148px) 0 clamp(52px, 6vw, 86px); }
 .about-grid { display: grid; grid-template-columns: minmax(300px, .78fr) minmax(0, 1.22fr); gap: clamp(48px, 9vw, 150px); align-items: start; }
-.about-profile-card { min-height: clamp(430px, 49vw, 620px); padding: 0; position: relative; overflow: visible; isolation: isolate; clip-path: inset(-48px 0 0 0 round 12px); border-radius: 12px; background: var(--accent); color: var(--white); }
+.about-profile-card { --portrait-rise: clamp(20px, 3vw, 44px); min-height: clamp(430px, 49vw, 620px); padding: 0; position: relative; overflow: visible; isolation: isolate; clip-path: inset(-48px 0 0 0 round 12px); border-radius: 12px; background: var(--accent); color: var(--white); }
 .about-profile-card::before { content: none; }
-.about-profile-art { position: absolute; z-index: 1; bottom: 0; left: 50%; width: min(92%, 410px); height: calc(100% + clamp(20px, 3vw, 44px)); transform: translateX(-50%); }
+.about-profile-art { position: absolute; z-index: 1; bottom: 0; left: 50%; width: min(92%, 410px); height: calc(100% + var(--portrait-rise)); transform: translateX(-50%); }
 .about-profile-svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; image-rendering: auto; opacity: 0; transform: translateY(-16px) rotate(1deg) scale(.985); transition: opacity 340ms var(--ease-out), transform 340ms var(--ease-out); }
 .about-profile-svg[data-active="true"] { opacity: 1; transform: none; }
 @starting-style { .about-profile-svg[data-active="true"]:not(:first-child) { opacity: 0; transform: translateY(22px) rotate(-1.5deg) scale(.98); } }
@@ -111,7 +111,10 @@ h1 em { color: var(--accent); font-weight: 420; }
 .about-row dl { display: grid; gap: 10px; }
 .about-row dt { font-weight: 600; }
 .about-inline { display: flex; flex-wrap: wrap; gap: 2px 24px; }
-@media (min-width: 1001px) { .about-profile-card { position: sticky; top: 24px; } }
+/* Centers card and portrait together: the head rises above the card by --portrait-rise. */
+@media (min-width: 1001px) {
+  .about-profile-card { --card-height: min(clamp(430px, 49vw, 620px), max(360px, 100svh - var(--portrait-rise) - 48px)); height: var(--card-height); min-height: 0; position: sticky; top: calc((100svh - var(--card-height) + var(--portrait-rise)) / 2); }
+}
 
 .projects { padding-top: 0; }
 .projects-heading { padding: clamp(42px, 5vw, 72px) 0 44px; display: flex; align-items: end; justify-content: space-between; gap: 32px; }
