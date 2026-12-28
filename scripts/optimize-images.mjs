@@ -30,7 +30,10 @@ async function shareImage(file) {
     .composite([{ input: cover, left: 220, top: 0 }]).jpeg({ quality: 84, mozjpeg: true }).toFile(path.join(target, path.dirname(file), "share.jpg"));
 }
 
-await sharp(path.join(source, "icon.png")).resize(192).png({ palette: true, quality: 90 }).toFile(path.join(target, "icon.png"));
+// Next.js serves app/icon.png at /icon.png, which the header also uses.
+for (const [file, size] of [["app/icon.png", 192], ["app/apple-icon.png", 180], ["public/icon.png", 192]]) {
+  await sharp(path.join(source, "icon.png")).resize(size).png({ palette: true, quality: 90 }).toFile(path.join(root, file));
+}
 
 // Hero crowd: remove the white background around each drawing and apply the site colors here, not in the browser.
 const columns = 15;
