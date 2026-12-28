@@ -74,7 +74,7 @@ Newsreader carries senior editorial authority; Manrope keeps dense product reaso
 
 ## Layout
 
-The maximum shell is 1380px with 32px desktop gutters and 16px mobile gutters. The opening is a centered, text-led composition: navigation, proposition, actions and a full-width crowd scene anchored to the bottom of the hero. Project chapters use a text-first two-column grid with a sticky visual stage, then become a linear mobile reading flow. At 720px, the project index becomes a horizontal scroll rail and the hero crowd reduces to a compact bottom band.
+The maximum shell is 1380px with 32px desktop gutters and 16px mobile gutters. The opening is a centered, text-led composition: navigation, proposition, actions and a full-width crowd scene anchored to the bottom of the hero. Projects are listed as wide ruled rows, and each opens a page with a two-column opening followed by a linear reading flow. At 720px, rows keep a small cover beside the text and the hero crowd reduces to a compact bottom band.
 
 ## Elevation & Depth
 
@@ -94,13 +94,15 @@ Primary actions are deep-green, 50px pills; secondary actions are transparent ou
 
 Tags are non-interactive, compact uppercase pills with a one-pixel neutral border and no fill.
 
-### Project Chapters
+### Project List and Case Pages
 
-Selected work is presented as a five-project horizontal hover-expansion gallery. One project expands at a time to reveal company, case-study title, concise context, primary outcome and disciplines. Hover, tap, focus and left/right/Home/End keyboard controls all select a project; mobile turns the same pattern into an expanded vertical stack.
+The home lists every project as one full-width ruled row: cover, company, title, primary outcome and a link. The whole row is clickable, and filters narrow the list by theme.
+
+Each case page reads top to bottom without tabs: opening, Problem, Discovery, Solution, captioned images, Results on a deep-green panel, then previous and next project.
 
 ### Navigation
 
-The 70px sticky header uses compact links and a circular RG mark. The project index is a five-column ruled strip on desktop, with a deep-green hover inversion, and a touch-scroll rail on mobile.
+The 70px sticky header uses compact links and a circular RG mark. On case pages the same header links back to the home sections.
 
 ## Do's and Don'ts
 

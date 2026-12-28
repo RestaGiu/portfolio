@@ -37,6 +37,7 @@ export function CookieConsent() {
     en: {
       title: "Hey",
       text: "I want to understand better how recruiters and hiring teams are navigating the portfolio and offer the best experience. Want to accept cookies?",
+      short: "Can I use cookies to understand how people browse this portfolio?",
       reject: "No thanks",
       accept: "Accept cookies",
       ariaLabel: "Cookie settings",
@@ -44,6 +45,7 @@ export function CookieConsent() {
     it: {
       title: "Ehi",
       text: "Voglio capire meglio come recruiter e team di hiring stanno navigando nel portfolio e offrire la migliore esperienza. Ti va di accettare i cookie?",
+      short: "Posso usare i cookie per capire come viene visitato il portfolio?",
       reject: "No grazie",
       accept: "Accetta i cookie",
       ariaLabel: "Impostazioni cookie",
@@ -51,6 +53,7 @@ export function CookieConsent() {
     pt: {
       title: "Ei",
       text: "Quero entender melhor como recrutadores e times de hiring estão navegando no portfólio e oferecer a melhor experiência. Que tal aceitar os cookies?",
+      short: "Posso usar cookies para entender como as pessoas navegam no portfólio?",
       reject: "Não, obrigado",
       accept: "Aceitar cookies",
       ariaLabel: "Configurações de cookies",
@@ -71,7 +74,10 @@ export function CookieConsent() {
       return;
     }
 
-    setIsVisible(true);
+    // Wait for the first scroll, so the notice does not cover the opening of the page.
+    const show = () => setIsVisible(true);
+    window.addEventListener("scroll", show, { once: true, passive: true });
+    return () => window.removeEventListener("scroll", show);
   }, []);
 
   const handleConsent = (value: Consent) => {
@@ -89,7 +95,8 @@ export function CookieConsent() {
       <div className="cookie-consent__content">
         <div className="cookie-consent__text">
           <strong>{labels.title}</strong>
-          <p>{labels.text}</p>
+          <p className="cookie-consent__long">{labels.text}</p>
+          <p className="cookie-consent__short">{labels.short}</p>
         </div>
         <div className="cookie-consent__actions">
           <button type="button" className="cookie-consent__button cookie-consent__button--secondary" onClick={() => handleConsent("rejected")}>

@@ -11,27 +11,24 @@ export const profile = {
   headline: "I listen to users and turn their needs into screens that work.",
   summary:
     "I turn user needs, friction and ideas into clear B2B SaaS experiences that move people forward.",
-  facts: [
-    "5+ years in Product Design",
-    "B2B SaaS & PropTech",
-    "Italian citizen",
-    "EU Work Authorization",
-    "Based in Brazil · Moving to Europe",
-  ],
+  location: "Marina di Ginosa, Italy",
 };
 
 export const capabilities = {
-  skills: ["Product Design", "UX/UI", "Interaction Design", "Information Architecture", "Design Systems", "Product Discovery", "UX Research", "Behavioral Analytics", "Journey Mapping"],
-  tools: ["Figma", "FigJam", "Miro", "Jira", "Mixpanel", "Microsoft Clarity"],
+  groups: [
+    { title: "Product", items: ["UX/UI", "Interaction Design", "Information Architecture", "Design Systems", "Prototyping"] },
+    { title: "Research & data", items: ["Product Discovery", "UX Research", "Behavioral Analytics", "Journey Mapping"] },
+    { title: "Tools & AI", items: ["Figma", "FigJam", "Miro", "Jira", "Mixpanel", "Microsoft Clarity", "ChatGPT", "Claude"] },
+  ],
   languages: ["Portuguese — Native", "Italian — Intermediate", "English — Intermediate"],
 };
 
 export const workHistory = [
-  { title: "App Facilita", items: ["Product Designer", "PropTech · B2B SaaS"] },
-  { title: "CV CRM", items: ["Product Designer", "CRM · B2B SaaS"] },
+  { company: "CV CRM", role: "Product Designer", period: "Apr 2024 – Present", summary: "End-to-end design of a real-estate CRM used by more than 1,300 companies." },
+  { company: "App Facilita", role: "From Design Intern to Lead Designer", period: "Jun 2021 – Nov 2023", summary: "Angular-to-Flutter migration, post-sale, commissions and the design system." },
 ];
 
-export type ProjectImage = { src?: string; alt: string; caption?: string; fit?: "cover" | "contain"; aspectRatio?: number };
+export type ProjectImage = { src?: string; alt: string; caption?: string; fit?: "cover" | "contain"; aspectRatio?: number; /** One image per step, shown instead of this one on small screens. */ steps?: ProjectImage[] };
 export type ProjectSection = { lead: string; points: string[] };
 export const projectFilters = [
   { id: "business-impact", label: "Business impact" },
@@ -39,6 +36,7 @@ export const projectFilters = [
   { id: "ai-innovation", label: "AI & innovation" },
   { id: "complex-systems", label: "Complex systems" },
   { id: "design-systems", label: "Design systems" },
+  { id: "websites", label: "Websites" },
 ] as const;
 export type ProjectCategory = (typeof projectFilters)[number]["id"];
 export type Project = {
@@ -58,7 +56,20 @@ export type Project = {
   takeaway?: string;
   coverImage?: ProjectImage;
   images: ProjectImage[];
+  prototypeUrl?: string;
+  /** What `prototypeUrl` opens, which sets the button label. Defaults to a prototype. */
+  liveKind?: "website";
+  /** What to know before opening the prototype, shown next to its button. */
+  prototypeNote?: string;
+  /** Short facts shown under the case opening, such as role and stage. */
+  facts?: { label: string; value: string }[];
+  /** Product decisions, shown in Solution. */
+  decisions?: { title: string; text: string }[];
+  /** Homepage row text. Falls back to `results.lead`. */
+  summary?: string;
 };
+
+export const projectPath = (id: string) => `/projects/${id}/`;
 
 export const projects: Project[] = [
   {
@@ -161,5 +172,73 @@ export const projects: Project[] = [
       { src: "/projects/wiselead/imgcard6-2.png", alt: "WiseLead broker minisite", caption: "A broker-facing experience connected to the official portfolio.", fit: "cover", aspectRatio: 2227 / 1509 },
       { src: "/projects/wiselead/imgcard6-3.png", alt: "WiseLead lead attribution flow", caption: "Opportunity context returns to the CRM with its source and responsible broker.", fit: "cover", aspectRatio: 2227 / 1509 },
     ],
+  },
+  {
+    id: "construction-management", shortTitle: "Construction management", company: "Personal project", brand: "independent",
+    title: "Bringing materials, shared tools and an AI assistant to the construction site",
+    intro: "A personal project that started while I was studying how products could evolve within the Starian group, where I work at CV CRM. It is independent research and prototyping, not an official product.",
+    tags: ["Product Discovery", "UX Research", "AI", "Mobile", "Prototyping"],
+    categories: ["product-creation", "ai-innovation"],
+    metrics: [],
+    problem: { lead: "Small construction companies lose track of materials and tools because the information lives with whoever is on site.", points: ["Materials often run out before anyone notices, and it is hard to tell where a tool is and who is responsible for it.", "There is also no quick view of what is happening on each site."] },
+    discovery: { lead: "Interviews with industry professionals confirmed these pains, and two themes kept coming back: controlling materials and controlling tools shared between sites.", points: ["I studied international construction management products, tool and equipment tracking solutions and common practices for controlling materials.", "For small and mid-sized companies, these controls matter as much as the schedule: a tool that is on the wrong site also stops work.", "The research pointed to an opportunity: an intelligent assistant of its own, inside the app, for people who need an answer without leaving the work in front of them."] },
+    solution: { lead: "The research became a navigable prototype for the construction site, with the AI assistant built into the app.", points: [] },
+    results: { lead: "The outcome is a defined scope and a navigable prototype that brings the research together in one experience.", points: ["The process went from interviews and market research to scope, the two experience levels and prototyping.", "The prototype uses fictional data and simulated AI: it tests the experience, not the accuracy of a model.", "There are no usage metrics yet. The next step is to put the prototype in front of site teams and learn from real use."] },
+    coverImage: { src: "/projects/construction-management/covercard-07.png", alt: "Construction management prototype showing the Advanced home and the assistant confirming a transfer", fit: "contain", aspectRatio: 1394 / 1750 },
+    images: [
+      { src: "/projects/construction-management/imgcard7-2.png", alt: "Assistant answering where a tool is and confirming a material transfer", caption: "The assistant answers, prepares the action and waits for confirmation.", fit: "cover", aspectRatio: 2227 / 1509, steps: [{ src: "/projects/construction-management/step-1.png", alt: "Assistant answering where the jackhammer is", caption: "1. Ask: the answer says where the jackhammer is, who has it and that its return is late.", aspectRatio: 1200 / 1300 }, { src: "/projects/construction-management/step-2.png", alt: "Assistant asking to confirm a transfer of 20 bags of cement", caption: "2. Check: the assistant shows the transfer it understood, 20 bags of cement, and waits for confirmation.", aspectRatio: 1200 / 1680 }, { src: "/projects/construction-management/step-3.png", alt: "Cement transfer in transit, with buttons to cancel or mark as received", caption: "3. Receive: the cement stays in transit until someone on site confirms it arrived.", aspectRatio: 1200 / 1300 }] },
+      { src: "/projects/construction-management/imgcard7-3.png", alt: "Materials, tools and transfers screens", caption: "Materials, tools and transfers share the same up-to-date information.", fit: "cover", aspectRatio: 2227 / 1509 },
+      { src: "/projects/construction-management/imgcard7-1.png", alt: "Basic and Advanced home screens side by side", caption: "Two levels of experience, from daily routine to control across sites.", fit: "cover", aspectRatio: 2227 / 1509 },
+    ],
+    prototypeUrl: "/construction-management/index.html",
+    facts: [{ label: "Role", value: "I led the research, defined the scope and made the product decisions." }, { label: "Research", value: "Interviews with industry professionals and market research." }, { label: "Prototype", value: "Built with AI support (Claude Code), from my CV Assistant concept." }, { label: "Stage", value: "Navigable prototype, with no usage data yet." }], decisions: [{ title: "Confirm changes, not questions", text: "Asking should be quick; changing data should be safe. If the assistant misreads a question, people just ask again. If it misreads a transfer, the stock of two sites is wrong. So questions, by voice or text, get a direct answer, and transfers show what was understood before anything happens. Confirming everything would slow down people at work; confirming nothing would let the mistake through." }, { title: "A transfer ends when the site receives it", text: "Material that has left the warehouse has not reached the site yet. If the balance changed on dispatch, the app would show cement nobody can use. I decided to show what is in transit and add it to the destination only when someone on site confirms. It takes one more step, but it is clear where the material is." }, { title: "Two levels, Basic and Advanced", text: "A company still organising its tasks and team does not need to start with stock control. Basic covers sites, tasks, team and incidents; Advanced adds materials, tools and transfers between sites. Companies start with the routine and move up when they need that control. A single version would show everything to everyone from day one." }],
+    prototypeNote: "Fictional data and simulated AI.",
+    summary: "A mobile prototype for small construction companies: ask where a tool is, request a transfer, and confirm before anything changes.",
+  },
+  {
+    id: "sfizi-di-mare",
+    shortTitle: "Sfizi di mare",
+    company: "Website proposal",
+    brand: "independent",
+    title: "A restaurant website where the menu comes first",
+    intro: "A website proposal for Sfizi di mare, a seafood restaurant in Marina di Ginosa, Italy. The home page is the menu, designed for a phone in one hand at the table.",
+    tags: ["Web Design", "Mobile first", "UX/UI", "Accessibility", "Italian and English"],
+    categories: ["websites"],
+    metrics: [],
+    problem: {lead: "People open a restaurant website to answer one question: what can I eat, and how much is it?", points: ["They usually arrive on a phone, from a QR code, Instagram or Google.", "Allergies turn a quick look into a safety question, so missing information cannot look like good news."]},
+    discovery: {lead: "I reviewed my own first version before redesigning it.", points: ["The first screen mixed notices, address and buttons, and the menu had to compete for attention.", "Every dish showed its description, badges and allergens at once, which made the list long and hard to scan."]},
+    solution: {lead: "The menu became the site: categories, photo, name and price first, with details one tap away.", points: []},
+    results: {lead: "The result is a fast bilingual website that puts the menu within reach from the first screen.", points: ["In local mobile tests with Lighthouse, the home page scored 93 for performance and 100 for accessibility and best practices.", "The menu stays readable without JavaScript, and the page does not scroll sideways on a 320 px screen.", "There are no visit or sales figures to report."]},
+    coverImage: {src: "/projects/sfizi-di-mare/covercard-08.png", alt: "Sfizi di mare on two phones: the home page with the menu and an open dish", fit: "contain", aspectRatio: 1394 / 1750},
+    images: [{src: "/projects/sfizi-di-mare/imgcard8-1.png", alt: "Sfizi di mare home page on desktop and phone", caption: "The menu starts on the first screen, on desktop and on the phone.", fit: "cover", aspectRatio: 2227 / 1509}, {src: "/projects/sfizi-di-mare/imgcard8-2.png", alt: "Phone menu by category and the details of a dish", caption: "Photo, name and price in the list. Description and allergens open with a tap.", fit: "cover", aspectRatio: 2227 / 1509}, {src: "/projects/sfizi-di-mare/imgcard8-3.png", alt: "Search for octopus and the allergen filters", caption: "Search works in Italian and English, and filters can exclude allergens.", fit: "cover", aspectRatio: 2227 / 1509}],
+    prototypeUrl: "/sfizi-di-mare/en/",
+    liveKind: "website",
+    prototypeNote: "Opens in English. Dish photos are illustrative.",
+    facts: [{label: "Role", value: "Structure, visual direction and interface, through to the working website."}, {label: "Type", value: "Website proposal."}, {label: "Languages", value: "Italian and English."}, {label: "Main use", value: "Reading the menu on a phone."}],
+    decisions: [{title: "Photo, name and price first", text: "That is what people compare when choosing. Everything else waits for a tap."}, {title: "A direct entrance from the QR code", text: "Whoever scans it at the table goes straight to the menu, without the opening image."}, {title: "When in doubt, hide the dish", text: "The allergen filter also removes dishes whose allergens are unknown, and says so. Not knowing is never shown as safe."}],
+    summary: "A bilingual website proposal for a seafood restaurant, where the home page is the menu.",
+  },
+  {
+    id: "massafra-mx-park",
+    shortTitle: "Massafra MX Park",
+    company: "Website proposal",
+    brand: "independent",
+    title: "Taking riders from curiosity to a booking message",
+    intro: "A website proposal for Massafra MX Park, a motocross track in Ginosa, Italy. It presents the track, answers the first questions and prepares the booking message on WhatsApp.",
+    tags: ["Web Design", "UX/UI", "Mobile first", "Motion", "Italian and English"],
+    categories: ["websites"],
+    metrics: [],
+    problem: {lead: "Someone who wants to ride needs a few answers before leaving home: what can I ride, do I need my own bike, and is the track open?", points: ["People who do not own a bike may give up before asking whether they can rent one.", "A booking depends on the team’s confirmation, so the site cannot promise a place by itself."]},
+    discovery: {lead: "I organized the content around the rider’s questions, not around the club’s structure.", points: ["The track offers three disciplines: motocross, enduro and minicross.", "Bike rental, weather and location decide whether the trip happens."]},
+    solution: {lead: "A bold visual identity gets attention, and every section leads to the same next step: talk to the team.", points: []},
+    results: {lead: "The result is a bilingual website with one clear path from the first screen to the conversation with the track.", points: ["In a local mobile test with Lighthouse, it scored 95 for performance and 100 for accessibility, best practices and SEO.", "Automated tests covered the language switch, the form, the gallery and four screen widths.", "There are no visit or booking figures to report."]},
+    coverImage: {src: "/projects/massafra-mx-park/covercard-09.png", alt: "Massafra MX Park on two phones: the opening screen and the booking form", fit: "contain", aspectRatio: 1394 / 1750},
+    images: [{src: "/projects/massafra-mx-park/imgcard9-1.png", alt: "Massafra MX Park home page on desktop and phone", caption: "The opening says what it is, where it is and whether the track is open.", fit: "cover", aspectRatio: 2227 / 1509}, {src: "/projects/massafra-mx-park/imgcard9-2.png", alt: "Disciplines and bike rental on a phone", caption: "Three ways to ride, and an answer for people without a bike.", fit: "cover", aspectRatio: 2227 / 1509}, {src: "/projects/massafra-mx-park/imgcard9-3.png", alt: "Booking form on desktop and phone", caption: "The form prepares the message; the team confirms the booking.", fit: "cover", aspectRatio: 2227 / 1509}],
+    prototypeUrl: "/massaframxpark/en/",
+    liveKind: "website",
+    prototypeNote: "Opens in English. Images were generated with AI and are illustrative.",
+    facts: [{label: "Role", value: "Structure, visual direction and interface, through to the working website."}, {label: "Type", value: "Website proposal."}, {label: "Languages", value: "Italian and English."}, {label: "Main use", value: "Asking for a day on the track or a rental bike."}],
+    decisions: [{title: "Rental gets its own place", text: "“No bike?” has its own section and button, because it is the doubt that could end the visit."}, {title: "The form prepares, the team confirms", text: "It gathers date, discipline and number of people, then opens WhatsApp with the message ready. The site never says a booking is confirmed."}, {title: "Track status in plain sight", text: "The first screen shows whether the track is open, and the team can change the notice in bad weather."}, {title: "Motion that can be turned off", text: "Animations add energy, but visitors can pause them, and the site respects the reduced-motion setting."}],
+    summary: "A bilingual website proposal for a motocross track, from the first look to a booking message on WhatsApp.",
   },
 ];

@@ -24,15 +24,15 @@ Present Resta Giuliano as a senior Product Designer specializing in complex B2B 
 
 ## Operating Context
 
-The portfolio is primarily evaluated on desktop and mobile during European hiring processes. The homepage is the main experience and contains the essential professional summary, five case studies and contact information. Real project imagery will be added later through prepared project folders and a reusable carousel.
+The portfolio is primarily evaluated on desktop and mobile during European hiring processes. The homepage is the main experience and contains the essential professional summary, a list of nine projects and contact information. Each project has its own page at `/projects/<id>/`, so a single case can be shared.
 
 ## Capabilities and Constraints
 
 - Compact sticky header with About, Projects, LinkedIn and Contact navigation.
 - Compact hero with portrait placeholder, positioning, experience, European work context and contact actions.
-- Compact About summary followed immediately by the project index and five substantial homepage case studies.
+- Compact About summary followed immediately by a filterable project list that links to one page per case study.
 - Each case uses reusable structured content for Problem, Discovery and Solution, metrics, tags and images.
-- Accessible carousel with buttons, keyboard support, swipe, stable aspect ratio, captions, placeholder state and lightbox.
+- Case images with captions, stable aspect ratio and an accessible lightbox with buttons, keyboard support and swipe.
 - Responsive, accessible, SEO-friendly and easy to extend with future projects or a future Portuguese content layer.
 - No automatic translation, autoplay, stock photography, invented project imagery or unsupported claims.
 

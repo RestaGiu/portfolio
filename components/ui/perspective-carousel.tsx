@@ -2,11 +2,13 @@
 
 import * as React from "react";
 import { motion, type Transition } from "framer-motion";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "@/components/Icons";
 import { cn } from "@/lib/utils";
 
 export interface PerspectiveCarouselItem {
   src: string;
+  srcSet?: string;
+  sizes?: string;
   title: string;
   alt?: string;
   aspectRatio?: number;
@@ -78,7 +80,7 @@ export function PerspectiveCarousel({
   const activeAspectRatio = Math.max(.5, items[currentIndex]?.aspectRatio ?? 3 / 4);
   const fittedSlideWidth = viewport.width
     ? Math.min(
-        viewport.width * (viewport.width < 720 ? .78 : .68),
+        viewport.width * (viewport.width < 720 ? .96 : .68),
         Math.max(220, viewport.height - 154) * activeAspectRatio
       )
     : slideWidth;
@@ -195,6 +197,8 @@ export function PerspectiveCarousel({
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
+                      sizes={item.sizes}
+                      srcSet={item.srcSet}
                       src={item.src}
                       alt={item.alt ?? item.title}
                       loading={isActive ? "eager" : "lazy"}
@@ -230,7 +234,7 @@ export function PerspectiveCarousel({
       {showControls && (
         <div
           className={cn(
-            "absolute inset-x-4 bottom-5 z-10 mx-auto flex w-fit items-center justify-center gap-3 rounded-full border border-neutral-300/80 bg-neutral-200/70 px-2 text-neutral-700 shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-neutral-900/70 dark:text-neutral-100",
+            "absolute inset-x-1 bottom-5 z-10 mx-auto flex w-fit items-center justify-center gap-1 rounded-full border border-neutral-300/80 bg-neutral-200/70 px-1 text-neutral-700 shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-neutral-900/70 dark:text-neutral-100",
             controlsClassName
           )}
         >
@@ -238,26 +242,25 @@ export function PerspectiveCarousel({
             type="button"
             aria-label="Show previous slide"
             disabled={isPreviousDisabled}
-            className="inline-flex size-9 items-center justify-center rounded-full transition-colors hover:bg-white/70 disabled:cursor-not-allowed disabled:opacity-35 dark:hover:bg-white/10"
+            className="inline-flex size-11 items-center justify-center rounded-full transition-colors hover:bg-white/70 disabled:cursor-not-allowed disabled:opacity-35 dark:hover:bg-white/10"
             onClick={() => selectSlide(currentIndex - 1)}
           >
-            <ChevronLeft className="size-5" />
+            <ArrowLeft />
           </button>
 
           {showDots && (
-            <div className="flex items-center justify-center gap-2">
+            <div className="flex items-center justify-center">
               {items.map((item, index) => (
                 <button
                   key={`${item.title}-${index}`}
                   type="button"
                   aria-label={`Show slide ${index + 1}: ${item.title}`}
                   aria-current={currentIndex === index ? "true" : undefined}
-                  className={cn(
-                    "h-2 rounded-full bg-current transition-[width,opacity] duration-300",
-                    currentIndex === index ? "w-7 opacity-100" : "w-2 opacity-30"
-                  )}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full max-[380px]:w-8"
                   onClick={() => selectSlide(index)}
-                />
+                >
+                  <span className={cn("h-2 rounded-full bg-current transition-[width,opacity] duration-300", currentIndex === index ? "w-7 opacity-100" : "w-2 opacity-30")} />
+                </button>
               ))}
             </div>
           )}
@@ -266,10 +269,10 @@ export function PerspectiveCarousel({
             type="button"
             aria-label="Show next slide"
             disabled={isNextDisabled}
-            className="inline-flex size-9 items-center justify-center rounded-full transition-colors hover:bg-white/70 disabled:cursor-not-allowed disabled:opacity-35 dark:hover:bg-white/10"
+            className="inline-flex size-11 items-center justify-center rounded-full transition-colors hover:bg-white/70 disabled:cursor-not-allowed disabled:opacity-35 dark:hover:bg-white/10"
             onClick={() => selectSlide(currentIndex + 1)}
           >
-            <ChevronRight className="size-5" />
+            <ArrowRight />
           </button>
         </div>
       )}

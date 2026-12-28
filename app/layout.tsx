@@ -34,9 +34,13 @@ const personJsonLd = {
   ...(contact.linkedin ? { sameAs: [contact.linkedin] } : {}),
 };
 
+// Runs before the first paint: hides the page until a saved language replaces English, and skips an opening already seen.
+const beforePaint = `try{var d=document.documentElement.dataset,l=localStorage.getItem("resta-giuliano-locale");if(l==="it"||l==="pt")d.localePending=l;if(sessionStorage.getItem("resta-giuliano-opened"))d.opened=""}catch(e){}`;
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: beforePaint }} /></head>
       <body>
         <LocaleProvider>
           <script

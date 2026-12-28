@@ -24,7 +24,7 @@ export function Footer() {
           <span><WhatsApp size={20} />{ui.heroWhatsApp}</span><ArrowUpRight />
         </a>
       </div>
-      <div className="footer-meta"><p>Resta Giuliano<br/>{profile.role}</p><p>{ui.italianCitizen}<br/>{ui.euWorkAuthorization}</p><p>© {new Date().getFullYear()}</p></div>
+      <div className="footer-meta"><p>Resta Giuliano<br/>{profile.role}</p><p>{profile.location}<br/>{ui.euWorkAuthorization}</p><p>© {new Date().getFullYear()}</p></div>
     </footer>
   );
 }

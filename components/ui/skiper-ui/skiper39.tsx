@@ -1,8 +1,9 @@
 "use client";
 
-import { gsap } from "gsap";
-import { useReducedMotion } from "framer-motion";
+import type { gsap as GsapModule } from "gsap";
 import { useEffect, useRef } from "react";
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
+import peepsBounds from "./peeps-bounds.json";
 
 type CrowdCanvasProps = {
   src: string;
@@ -24,7 +25,7 @@ type Peep = {
   anchorY: number;
   scaleX: number;
   visibleBounds: { left: number; right: number; top: number; bottom: number } | null;
-  walk: gsap.core.Timeline | null;
+  walk: GSAPTimeline | null;
   render: (context: CanvasRenderingContext2D) => void;
 };
 
@@ -58,13 +59,16 @@ const defaultThoughtPrompts = [
 
 export function CrowdCanvas({ src, rows = 15, cols = 7, className, thoughtPrompts = defaultThoughtPrompts }: CrowdCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
     if (!canvas || !context) return;
 
+    // Loaded after the page is interactive; nothing below runs an animation before that.
+    let gsap: typeof GsapModule;
+    let isDisposed = false;
     const stage = { width: 0, height: 0 };
     const allPeeps: Peep[] = [];
     const availablePeeps: Peep[] = [];
@@ -76,7 +80,7 @@ export function CrowdCanvas({ src, rows = 15, cols = 7, className, thoughtPrompt
     let activeThought: Thought | null = null;
     let thoughtIndex = 0;
     let thoughtInterval: number | null = null;
-    let thoughtTween: gsap.core.Tween | null = null;
+    let thoughtTween: GSAPTween | null = null;
     const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
 
     const random = (min: number, max: number) => min + Math.random() * (max - min);
@@ -152,7 +156,7 @@ export function CrowdCanvas({ src, rows = 15, cols = 7, className, thoughtPrompt
     };
 
     const startTicker = () => {
-      if (!isTicking && !shouldReduceMotion) { gsap.ticker.add(render); isTicking = true; }
+      if (allPeeps.length && !isTicking && !shouldReduceMotion) { gsap.ticker.add(render); isTicking = true; }
     };
     const stopTicker = () => {
       if (isTicking) { gsap.ticker.remove(render); isTicking = false; }
@@ -221,8 +225,8 @@ export function CrowdCanvas({ src, rows = 15, cols = 7, className, thoughtPrompt
       peep.walk.to(peep, { duration: 10, x: endX, ease: "none" }, 0);
       peep.walk.to(peep, { duration: .25, repeat: 40, yoyo: true, y: Math.max(0, startY - 4), ease: "sine.inOut" }, 0);
       peep.walk.timeScale(random(.55, 1.25));
-      if (shouldReduceMotion) peep.walk.pause(0);
-      else if (placeInViewport) peep.walk.progress(Math.random());
+      if (placeInViewport) peep.walk.progress(Math.random());
+      if (shouldReduceMotion) peep.walk.pause();
       crowd.push(peep);
       crowd.sort((a, b) => a.anchorY - b.anchorY);
     };
@@ -258,114 +262,18 @@ export function CrowdCanvas({ src, rows = 15, cols = 7, className, thoughtPrompt
     image.onload = () => {
       const frameWidth = image.naturalWidth / rows;
       const frameHeight = image.naturalHeight / cols;
-      const processingCanvas = document.createElement("canvas");
-      processingCanvas.width = image.naturalWidth;
-      processingCanvas.height = image.naturalHeight;
-      const processingContext = processingCanvas.getContext("2d", { willReadFrequently: true });
-      if (!processingContext) return;
-      processingContext.drawImage(image, 0, 0);
-      const pixels = processingContext.getImageData(0, 0, processingCanvas.width, processingCanvas.height);
-      const framePixelWidth = Math.floor(frameWidth);
-      const framePixelHeight = Math.floor(frameHeight);
-      const floodQueue = new Int32Array(framePixelWidth * framePixelHeight);
-      const isWhite = (pixel: number) => (
-        pixels.data[pixel] > 248 &&
-        pixels.data[pixel + 1] > 248 &&
-        pixels.data[pixel + 2] > 248
-      );
-
-      const clearFrameBackground = (frameX: number, frameY: number) => {
-        let head = 0;
-        let tail = 0;
-        const visit = (x: number, y: number) => {
-          if (x < 0 || x >= framePixelWidth || y < 0 || y >= framePixelHeight) return;
-          const pixel = ((frameY + y) * processingCanvas.width + frameX + x) * 4;
-          if (!isWhite(pixel) || pixels.data[pixel + 3] === 0) return;
-          pixels.data[pixel + 3] = 0;
-          floodQueue[tail] = y * framePixelWidth + x;
-          tail += 1;
-        };
-
-        for (let x = 0; x < framePixelWidth; x += 1) {
-          visit(x, 0);
-          visit(x, framePixelHeight - 1);
-        }
-        for (let y = 1; y < framePixelHeight - 1; y += 1) {
-          visit(0, y);
-          visit(framePixelWidth - 1, y);
-        }
-        while (head < tail) {
-          const point = floodQueue[head];
-          head += 1;
-          const x = point % framePixelWidth;
-          const y = Math.floor(point / framePixelWidth);
-          visit(x + 1, y);
-          visit(x - 1, y);
-          visit(x, y + 1);
-          visit(x, y - 1);
-        }
-      };
-
-      for (let row = 0; row < cols; row += 1) {
-        for (let column = 0; column < rows; column += 1) {
-          clearFrameBackground(column * framePixelWidth, row * framePixelHeight);
-        }
-      }
-
-      for (let pixel = 0; pixel < pixels.data.length; pixel += 4) {
-        if (pixels.data[pixel + 3] === 0) continue;
-        if (isWhite(pixel)) {
-          pixels.data[pixel] = 245;
-          pixels.data[pixel + 1] = 242;
-          pixels.data[pixel + 2] = 234;
-          continue;
-        }
-        const shade = Math.max(
-          pixels.data[pixel],
-          pixels.data[pixel + 1],
-          pixels.data[pixel + 2],
-        );
-        if (shade >= 210) continue;
-        const strength = (210 - shade) / 210;
-        pixels.data[pixel] = Math.round(245 + (16 - 245) * strength);
-        pixels.data[pixel + 1] = Math.round(242 + (45 - 242) * strength);
-        pixels.data[pixel + 2] = Math.round(234 + (39 - 234) * strength);
-      }
-      processingContext.putImageData(pixels, 0, 0);
-      const spriteCanvas = document.createElement("canvas");
-      spriteCanvas.width = processingCanvas.width;
-      spriteCanvas.height = processingCanvas.height;
-      const spriteContext = spriteCanvas.getContext("2d");
-      if (!spriteContext) return;
-      spriteContext.drawImage(processingCanvas, 0, 0);
       for (let index = 0; index < rows * cols; index += 1) {
         const rect = [(index % rows) * frameWidth, Math.floor(index / rows) * frameHeight, frameWidth, frameHeight];
-        const frameX = (index % rows) * framePixelWidth;
-        const frameY = Math.floor(index / rows) * framePixelHeight;
-        let left = framePixelWidth;
-        let right = 0;
-        let top = framePixelHeight;
-        let bottom = 0;
-        for (let y = 0; y < framePixelHeight; y += 1) {
-          for (let x = 0; x < framePixelWidth; x += 1) {
-            const alpha = pixels.data[((frameY + y) * processingCanvas.width + frameX + x) * 4 + 3];
-            if (alpha < 24) continue;
-            left = Math.min(left, x);
-            right = Math.max(right, x + 1);
-            top = Math.min(top, y);
-            bottom = Math.max(bottom, y + 1);
-          }
-        }
-        const visibleBounds = left < right && top < bottom
-          ? { left: left * (frameWidth / framePixelWidth), right: right * (frameWidth / framePixelWidth), top: top * (frameHeight / framePixelHeight), bottom: bottom * (frameHeight / framePixelHeight) }
-          : null;
+        // Made by scripts/optimize-images.mjs together with the image: left, top, right, bottom.
+        const box = peepsBounds[index];
+        const visibleBounds = box ? { left: box[0], top: box[1], right: box[2], bottom: box[3] } : null;
         const peep: Peep = {
-          image: spriteCanvas, rect, sourceWidth: frameWidth, sourceHeight: frameHeight, width: frameWidth, height: frameHeight, x: 0, y: 0, anchorY: 0, scaleX: 1, visibleBounds, walk: null,
+          image, rect, sourceWidth: frameWidth, sourceHeight: frameHeight, width: frameWidth, height: frameHeight, x: 0, y: 0, anchorY: 0, scaleX: 1, visibleBounds, walk: null,
           render: (drawContext) => {
             drawContext.save();
             drawContext.translate(peep.x, peep.y);
             drawContext.scale(peep.scaleX, 1);
-            drawContext.drawImage(spriteCanvas, rect[0], rect[1], rect[2], rect[3], 0, 0, peep.width, peep.height);
+            drawContext.drawImage(image, rect[0], rect[1], rect[2], rect[3], 0, 0, peep.width, peep.height);
             drawContext.restore();
           },
         };
@@ -376,7 +284,11 @@ export function CrowdCanvas({ src, rows = 15, cols = 7, className, thoughtPrompt
       if (!shouldReduceMotion) thoughtInterval = window.setInterval(rotateThought, 2400);
       syncAnimationState();
     };
-    image.src = src;
+    import("gsap").then((module) => {
+      if (isDisposed) return;
+      gsap = module.gsap;
+      image.src = src;
+    });
 
     const syncAnimationState = () => {
       const canAnimate = isVisible && !document.hidden;
@@ -396,6 +308,9 @@ export function CrowdCanvas({ src, rows = 15, cols = 7, className, thoughtPrompt
     window.addEventListener("resize", resize);
 
     return () => {
+      // Sem isto, uma imagem que termina de carregar depois inicia a animação no idioma anterior.
+      isDisposed = true;
+      image.onload = null;
       observer.disconnect();
       document.removeEventListener("visibilitychange", syncAnimationState);
       window.removeEventListener("resize", resize);
@@ -407,8 +322,4 @@ export function CrowdCanvas({ src, rows = 15, cols = 7, className, thoughtPrompt
   }, [cols, rows, shouldReduceMotion, src, thoughtPrompts]);
 
   return <canvas ref={canvasRef} className={className} aria-hidden="true" />;
-}
-
-export function Skiper39() {
-  return <CrowdCanvas src="/images/peeps/all-peeps.png" rows={15} cols={7} className="skiper39-canvas" />;
 }
