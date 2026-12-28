@@ -1,0 +1,8 @@
+:HL["/onda-brilla/_next/static/media/586e57b3d60ee73a-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/onda-brilla/_next/static/media/ddcc54618477386d-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/onda-brilla/_next/static/css/2deb5ebd18211199.css","style"]
+:HL["/onda-brilla/_next/static/css/83add8b7732dd7cc.css","style"]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":"menu","h":96,"c":"$Q3"}]]
+1:[["children",{"s":"en","h":96,"c":"$Q2"}]]
+0:{"b":"QoWPpWCXkNpnHk35LdUFP","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

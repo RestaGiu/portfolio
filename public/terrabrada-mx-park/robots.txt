@@ -1,0 +1,4 @@
+User-Agent: *
+Allow: /
+
+Sitemap: https://restagiu.com/terrabrada-mx-park/sitemap.xml

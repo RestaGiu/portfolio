@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { contentByLocale, defaultLocale, locales, type Locale } from "@/content/i18n";
 
 type LocaleContextValue = {
@@ -24,10 +24,15 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
     // The script in app/layout.tsx hides the page until the saved language is on screen.
     if (root.dataset.localePending === locale) delete root.dataset.localePending;
     document.documentElement.lang = locale === "pt" ? "pt-BR" : locale;
-    window.localStorage.setItem(storageKey, locale);
   }, [locale]);
 
-  const value = useMemo(() => ({ locale, setLocale: setLocaleState, content: contentByLocale[locale] }), [locale]);
+  // Saved only on choice, so the default never overwrites a language saved earlier.
+  const setLocale = useCallback((next: Locale) => {
+    window.localStorage.setItem(storageKey, next);
+    setLocaleState(next);
+  }, []);
+
+  const value = useMemo(() => ({ locale, setLocale, content: contentByLocale[locale] }), [locale, setLocale]);
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
 }
 

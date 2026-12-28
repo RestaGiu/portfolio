@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 import widths from "./lib/image-widths.json";
 
 const nextConfig: NextConfig = {
@@ -15,4 +16,23 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Sites kept as static files in public/. Cloudflare opens their index.html by itself,
+// but `next dev` does not, so the folders are mapped to it during development only.
+const staticSites = ["onda-brilla", "terrabrada-mx-park", "construction-management", "cv-assistant"];
+
+const developmentConfig: NextConfig = {
+  ...nextConfig,
+  output: undefined, // Rewrites are not available with "export".
+  rewrites: async () => ({
+    beforeFiles: [],
+    afterFiles: staticSites.flatMap((site) => [
+      { source: `/${site}`, destination: `/${site}/index.html` },
+      { source: `/${site}/:path*`, destination: `/${site}/:path*/index.html` },
+    ]),
+    fallback: [],
+  }),
+};
+
+export default function config(phase: string): NextConfig {
+  return phase === PHASE_DEVELOPMENT_SERVER ? developmentConfig : nextConfig;
+}
